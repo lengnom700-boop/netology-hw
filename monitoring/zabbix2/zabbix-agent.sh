@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# 1. Создание пользователя и настройка прав (из лекции)
+# 1. Создание пользователя и настройка прав 
 useradd $1 -s /bin/bash -d /home/$1
 mkdir -p /home/$1
 chown -R $1:$1 /home/$1
@@ -8,7 +8,7 @@ echo "$1 ALL=(ALL:ALL) NOPASSWD: ALL" >> /etc/sudoers
 usermod --password $(openssl passwd -6 $2) root
 usermod --password $(openssl passwd -6 $2) $1
 
-# 2. Настройка файла /etc/hosts (из лекции)
+# 2. Настройка файла /etc/hosts 
 rm -Rf /etc/hosts
 echo "127.0.0.1 localhost.localdomain localhost" >> /etc/hosts
 echo "$5 $4.localdomain $4" >> /etc/hosts
@@ -23,7 +23,7 @@ sed -i "s/^ServerActive=127.0.0.1/ServerActive=$6/" /etc/zabbix/zabbix_agent2.co
 sed -i "s/^Hostname=Zabbix server/Hostname=$4/" /etc/zabbix/zabbix_agent2.conf
 sed -i "s/^# Timeout=3/Timeout=10/" /etc/zabbix/zabbix_agent2.conf
 
-# 5. Создание всех твоих пользовательских скриптов
+# 5. Создание всех пользовательских скриптов
 mkdir -p /etc/zabbix/scripts
 
 # 5.1 Доработанный Python-скрипт (ping, simple_print, ФИО, дата)
@@ -52,7 +52,7 @@ else:
     print(f"Unknown input: {sys.argv[1]}")
 EOF
 
-# 5.2 Твой Bash-скрипт (ФИО и дата)
+# 5.2 Bash-скрипт (ФИО и дата)
 cat << 'EOF' > /etc/zabbix/scripts/test_user_parameter.sh
 #!/bin/bash
 if [ "$1" == "1" ]; then
@@ -79,7 +79,7 @@ EOF
 
 chmod +x /etc/zabbix/scripts/*
 
-# 6. Подключение всех твоих UserParameter (точные ключи из твоего конфига)
+# 6. Подключение всех UserParameter (точные ключи из конфига)
 cat << 'EOF' > /etc/zabbix/zabbix_agent2.d/test_user_parameter.conf
 UserParameter=custom_py_ping[*],python3 /etc/zabbix/scripts/test_user_parameter.py -ping $1
 UserParameter=custom_py_print[*],python3 /etc/zabbix/scripts/test_user_parameter.py -simple_print $1
