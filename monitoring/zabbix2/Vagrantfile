@@ -1,0 +1,25 @@
+# -*- mode: ruby -*-
+# vi: set ft=ruby :
+
+virt_machines = [
+  { :hostname => "zabbixagent1", :ip => "192.168.134.137},
+  { :hostname => "zabbixagent2", :ip => "192.168.134.138}
+]
+
+Vagrant.configure("2") do |config|
+  virt_machines.each do |machine|
+    config.vm.box = "generic/ubuntu2004"
+    config.vm.define machine[:hostname] do |node|
+      node.vm.hostname = machine[:hostname]
+      # Убери параметр bridge: "...", если на твоём ПК сетевая карта называется иначе — Vagrant сам предложит выбрать её из списка
+      node.vm.network :public_network, ip: machine[:ip]
+      node.vm.provider "virtualbox" do |current_vm, override|
+        current_vm.name = machine[:hostname]
+        current_vm.gui = false
+        current_vm.memory = "512"
+        current_vm.cpus = 1
+        override.vm.provision "shell", path: 'zabbix-agent.sh', args: ['test', '123456789', 'false', machine[:hostname], machine[:ip], '192.168.134.136'], run: "once"
+      end
+    end
+  end
+end
